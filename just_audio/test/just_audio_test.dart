@@ -555,6 +555,28 @@ void runTests() {
     await player.dispose();
   });
 
+  test('stream-source forwards progressive options', () async {
+    final player = AudioPlayer();
+    await player.setAudioSource(TestStreamAudioSource(
+      options: const ProgressiveAudioSourceOptions(
+        androidExtractorOptions: AndroidExtractorOptions(
+          mp3Flags: AndroidExtractorOptions.flagMp3EnableIndexSeeking,
+        ),
+      ),
+    ));
+    final audioSource =
+        mock.mostRecentPlayer!._audioSource as ProgressiveAudioSourceMessage;
+    final androidExtractorOptions =
+        audioSource.options!.androidExtractorOptions!;
+    expect(
+      androidExtractorOptions.mp3Flags,
+      equals(AndroidExtractorOptions.flagMp3EnableIndexSeeking),
+    );
+    expect(androidExtractorOptions.constantBitrateSeekingEnabled, isTrue);
+    expect(androidExtractorOptions.constantBitrateSeekingAlwaysEnabled, isFalse);
+    await player.dispose();
+  });
+
   test('sequence', () async {
     final source1 = ConcatenatingAudioSource(children: [
       LoopingAudioSource(
@@ -2154,7 +2176,8 @@ class MockLoadRequest {
 final byteRangeData = List.generate(200, (i) => i);
 
 class TestStreamAudioSource extends StreamAudioSource {
-  TestStreamAudioSource({dynamic tag}) : super(tag: tag);
+  TestStreamAudioSource({dynamic tag, ProgressiveAudioSourceOptions? options})
+      : super(tag: tag, options: options);
 
   @override
   Future<StreamAudioResponse> request([int? start, int? end]) async {
