@@ -3300,8 +3300,11 @@ Uri _encodeDataUrl(String base64Data, String mimeType) =>
 /// [request] to provide the encoded audio data. This API is experimental.
 @experimental
 abstract class StreamAudioSource extends IndexedAudioSource {
+  /// Options for the internally used progressive audio source.
+  final ProgressiveAudioSourceOptions? options;
+
   Uri? _uri;
-  StreamAudioSource({dynamic tag}) : super(tag: tag);
+  StreamAudioSource({dynamic tag, this.options}) : super(tag: tag);
 
   @override
   Future<void> _onLoad() async {
@@ -3325,7 +3328,11 @@ abstract class StreamAudioSource extends IndexedAudioSource {
 
   @override
   AudioSourceMessage _toMessage() => ProgressiveAudioSourceMessage(
-      id: _id, uri: _uri.toString(), headers: null, tag: tag);
+      id: _id,
+      uri: _uri.toString(),
+      headers: null,
+      tag: tag,
+      options: options?._toMessage());
 }
 
 /// The response for a [StreamAudioSource]. This API is experimental.
